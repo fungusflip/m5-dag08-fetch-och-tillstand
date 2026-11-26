@@ -21,3 +21,8 @@ Jag körde sidan med Vite. Jag kunde inte klicka i DevTools Network-fliken, så 
 4. **Tom `meny.json` (`[]`):** sidan visade "Inga rätter hittades." (tomt-tillståndet, inget fel). Jag återställde filen.
 
 Steg 9: med `ANVAND_RESERVDATA = true` visade vädret 8.4 °C, vind 14.2 km/h (från `vader-stockholm.json`) utan att `hamtaVader` ändrades. Jag satte tillbaka den till `false`.
+
+## Att komma ihåg
+
+- `fetch` kastar bara när anropet självt misslyckas. 404 och 500 är ändå ett svar, så man måste kolla `svar.ok`.
+- `svar.json()` ger `any`, därför returnerar `hamtaJson` `unknown` och `hamtaMeny` och `hamtaVader` kontrollerar formen innan de använder datan.
