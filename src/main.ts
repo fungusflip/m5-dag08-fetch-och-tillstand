@@ -52,6 +52,16 @@ function ritaMeny(): void {
 //   - vidForsokIgen: laddaMenyn själv (så att knappen "Försök igen" fungerar).
 //   - visaKlar: spara tillstand.ratter i variabeln meny, anropa ritaMeny() och uppdatera ordern med visaOrder.
 function laddaMenyn(): void {
+  void laddaMeny(() => hamtaMeny(), (tillstand) => {
+    visaTillstand(lista, tillstand, {
+      vidForsokIgen: laddaMenyn,
+      visaKlar: (_container, klar: KlarMeny) => {
+        meny = klar.ratter;
+        ritaMeny();
+        visaOrder(orderRef, order, meny);
+      },
+    });
+  });
 }
 
 kopplaFilter(filterGrupp, (filter) => {
@@ -86,9 +96,20 @@ const vaderFetch: FetchFn = ANVAND_RESERVDATA ? () => fetch("data/vader-stockhol
 //   I vidTillstand: visaTillstand(vaderResultat, tillstand, { vidForsokIgen: laddaVader, visaKlar }).
 //   visaKlar ska anropa visaVader(container, stad.namn, tillstand.data).
 function laddaVader(): void {
+  const stad = STADER[stadVal.value];
+  void laddaData(() => hamtaVader(stad.lat, stad.lon, vaderFetch), (tillstand) => {
+    visaTillstand(vaderResultat, tillstand, {
+      vidForsokIgen: laddaVader,
+      visaKlar: (container, klar) => visaVader(container, stad.namn, klar.data),
+    });
+  });
 }
 
 // TODO 3: Lyssna på submit på vaderForm. Anropa preventDefault och sedan laddaVader().
+vaderForm.addEventListener("submit", (handelse) => {
+  handelse.preventDefault();
+  laddaVader();
+});
 
 // ---- Start ----
 visaOrder(orderRef, order, meny);
